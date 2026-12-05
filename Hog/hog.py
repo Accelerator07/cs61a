@@ -198,7 +198,9 @@ def always_roll(n):
     3
     """
     assert n >= 0 and n <= 10
-
+    def strategy(lala, lalala):
+        return n
+    return strategy
     "*** YOUR CODE HERE ***"
 
 
@@ -229,6 +231,16 @@ def is_always_roll(strategy, goal=GOAL):
     >>> is_always_roll(catch_up)
     False
     """
+    ref = strategy(0, 0)
+    i = 0
+    while i < goal:
+        j = 0
+        while j < goal:
+            if strategy(i, j) != ref:
+                return False
+            j += 1
+        i += 1
+    return True
     "*** YOUR CODE HERE ***"
 
 
@@ -243,7 +255,14 @@ def make_averaged(func_to_average, iterations=1000):
     >>> averaged_dice(1, dice)  # The avg of 10 4's, 10 2's, 10 5's, and 10 1's
     3.0
     """
-
+    def f(*args):
+        sum = 0
+        i = 0
+        while i < iterations:
+            sum += func_to_average(*args)
+            i += 1
+        return sum / i
+    return f
     "*** YOUR CODE HERE ***"
 
 
@@ -255,6 +274,19 @@ def max_scoring_num_rolls(dice=six_sided, iterations=1000):
     >>> max_scoring_num_rolls(dice)
     1
     """
+    n = 1
+    ans = 0
+    anss = 0
+    while n <= 10:
+        i = 0
+        while i < iterations:
+            sum += roll_dice(n, dice)
+            i += 1
+        if sum > ans:
+            anss = i
+            ans = sum
+        n += 1
+    return anss
     "*** YOUR CODE HERE ***"
 
 
@@ -299,25 +331,45 @@ def boar_strategy(score, opponent_score, threshold=11, num_rolls=6):
     """This strategy returns 0 dice if Boar Brawl gives at least THRESHOLD
     points, and returns NUM_ROLLS otherwise. Ignore the Sus Fuss rule.
     """
+    if boar_brawl(score, opponent_score) >= threshold:
+        return 0
+    return num_rolls
     "*** YOUR CODE HERE ***"
-    return num_rolls  # Remove this line once implemented.
 
 
 def sus_strategy(score, opponent_score, threshold=11, num_rolls=6):
     """This strategy returns 0 dice when rolling 0 increases the score by at least
     THRESHOLD points, and returns NUM_ROLLS otherwise. Consider both the Boar Brawl and
     Sus Fuss rules."""
+    if sus_update(0, score, opponent_score) - score >= threshold:
+        return 0
+    return num_rolls
     "*** YOUR CODE HERE ***"
-    return num_rolls  # Remove this line once implemented.
 
 
 def final_strategy(score, opponent_score):
     """Write a brief description of your final strategy.
-
+    my code is ez to understand haha
     *** YOUR DESCRIPTION HERE ***
     """
+    zero_score = sus_update(0, score, opponent_score)
+    if zero_score >= GOAL:
+        return 0
+    if zero_score - score >= 10:
+        return 0
+    need = GOAL - score
+    if need <= 4:
+        return 2
+    if need <= 10:
+        return 3
+    if need <= 18:
+        return 5
+    if opponent_score >= 90 and score < opponent_score:
+        return 8
+    if score - opponent_score >= 25:
+        return 4
+    return 6
     "*** YOUR CODE HERE ***"
-    return 6  # Remove this line once implemented.
 
 
 ##########################
